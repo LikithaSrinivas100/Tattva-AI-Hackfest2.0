@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}SQL Playground{% endblock %}
+{% block page_title %}SQL Playground{% endblock %}
+{% block topbar_sub %}
+<p class="topbar-sub">Live query executor · <strong>{{ schema.db_display_name | default('Database') }}</strong></p>
+{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn-secondary" id="clear-sql-btn" title="Clear editor">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd"
+            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" />
+    </svg>
+    Clear
+</button>
+{% endblock %}
+
+{% block content %}
+
+<div class="playground-shell">
+
+    <!-- ── Editor panel ──────────────────────────────────────────────── -->
+    <div class="playground-editor-panel">
+        <div class="pg-ai-input-wrap"
+            style="padding: 12px 16px; border-bottom: 1px solid var(--border-color); background: var(--bg-surface); display: flex; gap: 10px; align-items: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="width:20px;height:20px;color:var(--accent-color);">
+                <path
+                    d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+            </svg>
+            <input type="text" id="ai-question" class="form-input"
+                placeholder="Ask AI to write a query (e.g., 'Show me the top 5 most expensive orders')"
+                style="flex:1; border-color: rgba(79, 107, 255, 0.4);" />
+            <button class="btn-primary" id="ask-ai-btn" style="width: auto; padding: 11px 20px;">
+                Ask AI
+            </button>
+        </div>
+
+        <div class="pg-editor-header">
+            <span class="pg-label">SQL Editor</span>
+            <div class="pg-hints">
+                <span class="pg-hint">Ctrl+Enter to run</span>
+                <span class="pg-sep">·</span>
+                <span class="pg-hint">Read-only queries only</span>
+            </div>
+        </div>
+
+        <div class="pg-editor-wrap">
+            <textarea id="sql-editor" class="sql-editor" spellcheck="false"
+                placeholder="-- Type your SQL query here or use the AI input above&#10;SELECT * FROM &quot;{{ schema.tables[0].name if schema.tables else 'table_name' }}&quot; LIMIT 10;"></textarea>
+        </div>
+
+        <!-- Sample queries -->
+        <div class="pg-samples" id="pg-samples">
+            <span class="pg-label" style="margin-bottom:6px">Quick samples:</span>
+            {% for sample_table in schema.generated_sql_samples[:4] %}
+            {% for q in sample_table.queries[:2] %}
+            <button class="sample-sql-btn" data-sql="{{ q.sql | e }}">
+                {{ sample_table.table }}: {{ q.label }}
+            </button>
+            {% endfor %}
+            {% endfor %}
+        </div>
+
+        <div class="pg-run-row">
+            <button class="btn-primary" id="run-sql-btn">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="btn-icon">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                        clip-rule="evenodd" />
+                </svg>
+                Run Query
+            </button>
+            <span id="pg-timing" class="pg-timing"></span>
+            <span id="pg-row-count" class="pg-row-count"></span>
+        </div>
+    </div>
+
+    <!-- ── Results panel ──────────────────────────────────────────────── -->
+    <div class="playground-results-panel" id="pg-results-panel">
+
+        <div class="pg-results-header">
+            <span class="pg-label">Results</span>
+            <button class="btn-secondary btn-sm" id="export-csv-btn" hidden>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="width:14px;height:14px">
+                    <path fill-rule="evenodd"
+                        d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                        clip-rule="evenodd" />
+                </svg>
+                Export CSV
+            </button>
+        </div>
+
+        <div id="ai-explanation"
+            style="padding: 12px 16px; background: rgba(79, 107, 255, 0.08); border-bottom: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.85rem; display: none;">
+            <strong>AI Explanation:</strong> <span id="ai-explanation-text"></span>
+        </div>
+
+        <div id="pg-results-body" class="pg-results-body">
+            <div class="pg-empty-state">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" class="pg-empty-icon">
+                    <rect x="8" y="12" width="32" height="24" rx="3" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M8 20h32M16 12v24M24 12v24" stroke="currentColor" stroke-width="1.5"
+                        stroke-dasharray="3 2" />
+                </svg>
+                <p>Run a query to see results here</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const editor = document.getElementById('sql-editor');
+        const clearBtn = document.getElementById('clear-sql-btn');
+        const body = document.getElementById('pg-results-body');
+        const timing = document.getElementById('pg-timing');
+        const rowCount = document.getElementById('pg-row-count');
+        const exportBtn = document.getElementById('export-csv-btn');
+
+        const aiQuestion = document.getElementById('ai-question');
+        const askAiBtn = document.getElementById('ask-ai-btn');
+        const aiExplanation = document.getElementById('ai-explanation');
+        const aiExplanationText = document.getElementById('ai-explanation-text');
+
+        const runBtn = document.getElementById('run-sql-btn');
+        let lastData = null;
+
+        // Sample query buttons
+        document.querySelectorAll('.sample-sql-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                editor.value = btn.dataset.sql;
+                editor.focus();
+                aiExplanation.style.display = 'none'; // Clear AI explanation if manually running sample
+            });
+        });
+
+        // Ctrl+Enter shortcut (SQL Edit)
+        editor.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                aiExplanation.style.display = 'none'; // Clear AI explanation for manual runs
+                runQuery();
+            }
+        });
+
+        // Enter on AI Input
+        aiQuestion.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                generateSQL();
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            editor.value = '';
+            aiQuestion.value = '';
+            aiExplanation.style.display = 'none';
+            editor.focus();
+            resetResults();
+        });
+
+        runBtn.addEventListener('click', () => {
+            aiExplanation.style.display = 'none';
+            runQuery();
+        });
+
+        askAiBtn.addEventListener('click', generateSQL);
+
+        exportBtn.addEventListener('click', () => {
+            if (!lastData) return;
+            const { columns, rows } = lastData;
+            const lines = [columns.join(',')];
+            rows.forEach(r => lines.push(r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')));
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'tattva_query_result.csv';
+            a.click();
+        });
+
+        function resetResults() {
+            timing.textContent = '';
+            rowCount.textContent = '';
+            exportBtn.hidden = true;
+            lastData = null;
+            body.innerHTML = `<div class="pg-empty-state">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" class="pg-empty-icon">
+                <rect x="8" y="12" width="32" height="24" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 20h32M16 12v24M24 12v24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/>
+            </svg>
+            <p>Run a query to see results here</p></div>`;
+        }
+
+        async function generateSQL() {
+            const question = aiQuestion.value.trim();
+            if (!question) return;
+
+            askAiBtn.disabled = true;
+            askAiBtn.textContent = 'Generating...';
+            body.innerHTML = '<div class="pg-loading"><span class="spinner-ring"></span> Asking AI & Executing…</div>';
+            timing.textContent = '';
+            rowCount.textContent = '';
+            exportBtn.hidden = true;
+            aiExplanation.style.display = 'none';
+
+            const t0 = Date.now();
+            try {
+                const resp = await fetch('/sql/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                });
+                const data = await resp.json();
+                const elapsed = ((Date.now() - t0) / 1000).toFixed(2);
+
+                if (data.sql) {
+                    editor.value = data.sql;
+                }
+
+                if (data.error) {
+                    body.innerHTML = `<div class="pg-error">
+                    <svg viewBox="0 0 20 20" fill="currentColor" style="width:18px;height:18px;flex-shrink:0">
+                         <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>
+                    </svg>
+                    <div><strong>Error</strong><pre>${escHtml(data.error)}</pre></div></div>`;
+                    timing.textContent = `${elapsed}s`;
+                } else {
+                    lastData = data;
+                    renderTable(data);
+                    timing.textContent = `${elapsed}s`;
+                    rowCount.textContent = `${data.rows.length} row${data.rows.length !== 1 ? 's' : ''}`;
+                    exportBtn.hidden = false;
+
+                    if (data.explanation) {
+                        aiExplanationText.textContent = data.explanation;
+                        aiExplanation.style.display = 'block';
+                    }
+                }
+            } catch (err) {
+                body.innerHTML = `<div class="pg-error"><strong>Network error:</strong> ${escHtml(err.message)}</div>`;
+            } finally {
+                askAiBtn.disabled = false;
+                askAiBtn.textContent = 'Ask AI';
+            }
+        }
+
+        async function runQuery() {
+            const sql = editor.value.trim();
+            if (!sql) return;
+
+            runBtn.disabled = true;
+            runBtn.textContent = 'Running…';
+            timing.textContent = '';
+            rowCount.textContent = '';
+            exportBtn.hidden = true;
+            body.innerHTML = '<div class="pg-loading"><span class="spinner-ring"></span> Executing query…</div>';
+
+            const t0 = Date.now();
+            try {
+                const resp = await fetch('/sql/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sql }),
+                });
+                const data = await resp.json();
+                const elapsed = ((Date.now() - t0) / 1000).toFixed(2);
+
+                if (data.error) {
+                    body.innerHTML = `<div class="pg-error">
+                    <svg viewBox="0 0 20 20" fill="currentColor" style="width:18px;height:18px;flex-shrink:0">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"/>
+                    </svg>
+                    <div><strong>Query Error</strong><pre>${escHtml(data.error)}</pre></div></div>`;
+                    timing.textContent = `${elapsed}s`;
+                } else {
+                    lastData = data;
+                    renderTable(data);
+                    timing.textContent = `${elapsed}s`;
+                    rowCount.textContent = `${data.rows.length} row${data.rows.length !== 1 ? 's' : ''}`;
+                    exportBtn.hidden = false;
+                }
+            } catch (err) {
+                body.innerHTML = `<div class="pg-error"><strong>Network error:</strong> ${escHtml(err.message)}</div>`;
+            } finally {
+                runBtn.disabled = false;
+                runBtn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="btn-icon">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+            </svg> Run Query`;
+            }
+        }
+
+        function renderTable({ columns, rows }) {
+            if (!columns.length) {
+                body.innerHTML = '<div class="pg-empty-state"><p>Query returned no columns.</p></div>';
+                return;
+            }
+            const cap = rows.length >= 500 ? '<span class="pg-cap-notice">Showing first 500 rows</span>' : '';
+            let html = `<div class="pg-table-wrap">${cap}<table class="pg-table"><thead><tr>`;
+            columns.forEach(c => { html += `<th>${escHtml(c)}</th>`; });
+            html += '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>';
+                row.forEach(cell => {
+                    const v = cell === null ? '<span class="pg-null">NULL</span>' : escHtml(String(cell));
+                    html += `<td>${v}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table></div>';
+            body.innerHTML = html;
+        }
+
+        function escHtml(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    })();
+</script>
+{% endblock %}

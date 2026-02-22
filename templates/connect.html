@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connect – Tattva AI</title>
+    <meta name="description" content="Connect your database to Tattva AI and extract its full schema instantly." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+    <!-- Navbar (standalone — no sidebar on connect page) -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="nav-inner">
+            <a href="/" class="nav-logo" aria-label="Tattva AI home">
+                <svg class="logo-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" stroke="currentColor" stroke-width="1.8"
+                        fill="none" />
+                    <polygon points="14,7 21,11 21,17 14,21 7,17 7,11" fill="currentColor" opacity="0.2" />
+                </svg>
+                <span class="logo-wordmark">Tattva <strong>AI</strong></span>
+            </a>
+            <div class="nav-right">
+                <span class="nav-badge">Beta</span>
+                <div class="theme-switcher" role="group" aria-label="Color theme">
+                    <button class="theme-btn" data-theme-val="light" aria-label="Light theme" title="Light">
+                        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <circle cx="10" cy="10" r="4" />
+                            <path
+                                d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                        </svg>
+                    </button>
+                    <button class="theme-btn" data-theme-val="dark" aria-label="Dark theme" title="Dark">
+                        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                        </svg>
+                    </button>
+                    <button class="theme-btn" data-theme-val="system" aria-label="System theme" title="System">
+                        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <rect x="2" y="3" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.5"
+                                fill="none" />
+                            <path d="M7 17h6M10 14v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                fill="none" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+
+        <!-- Hero -->
+        <section class="connect-section">
+            <div class="hero-copy">
+                <h1 class="hero-title">Understand your data,<br>instantly.</h1>
+                <p class="hero-sub">Tattva AI reflects your database schema in seconds — tables, relationships, primary
+                    keys, and foreign keys — without writing a single query.</p>
+                <div class="hero-features">
+                    <span class="hero-feat">✦ Schema Extraction</span>
+                    <span class="hero-feat">✦ AI Documentation</span>
+                    <span class="hero-feat">✦ ER Diagram</span>
+                    <span class="hero-feat">✦ AI Chat</span>
+                </div>
+            </div>
+
+            <!-- Connect Card -->
+            <div class="connect-card">
+                <div class="connect-card-header">
+                    <h2 class="connect-title">Connect to Database</h2>
+                    <p class="connect-sub">Enter your database details to begin schema extraction.</p>
+                </div>
+
+                {% if error %}
+                <div class="connect-error" role="alert">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"
+                        style="width:16px;height:16px;flex-shrink:0">
+                        <path fill-rule="evenodd"
+                            d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 8a1 1 0 100-2 1 1 0 000 2z" />
+                    </svg>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form class="connect-form" id="connect-form" method="POST" action="/connect"
+                    enctype="multipart/form-data" novalidate>
+
+                    <!-- DB Type dropdown -->
+                    <div class="form-group">
+                        <label class="form-label" for="db-type">Database Type</label>
+                        <div class="select-wrapper">
+                            <select class="form-select" id="db-type" name="db_type">
+                                <option value="sqlite">SQLite</option>
+                                <option value="postgresql">PostgreSQL</option>
+                                <option value="sqlserver">SQL Server</option>
+                                <option value="mysql">MySQL</option>
+                                <option value="snowflake">Snowflake (Coming Soon)</option>
+                            </select>
+                            <svg class="select-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- SQLite File Upload -->
+                    <div class="form-group" id="sqlite-upload-group">
+                        <label class="form-label" for="db-file-input">SQLite File</label>
+                        <div class="file-drop-zone" id="upload-area">
+                            <input type="file" id="db-file-input" name="file" accept=".db,.sqlite,.sqlite3" hidden />
+                            <svg class="drop-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                                <rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor"
+                                    stroke-width="2" />
+                                <path d="M16 24l8-8 8 8M24 16v20" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <p class="drop-text">Drop file here or <button type="button" class="text-link"
+                                    id="browse-btn">browse</button></p>
+                            <p class="file-chosen" id="file-name-display">No file selected</p>
+                        </div>
+                    </div>
+
+                    <!-- Connection String (PostgreSQL / SQL Server) -->
+                    <div class="form-group" id="conn-string-group" hidden>
+                        <label class="form-label" for="connection-string">Connection String</label>
+                        <input type="text" id="connection-string" name="connection_string" class="form-input"
+                            placeholder="postgresql://user:password@host:5432/dbname" autocomplete="off"
+                            spellcheck="false" />
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn-primary" id="analyze-btn" disabled>
+                        <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path
+                                d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-.293.707L13 10.414V15a1 1 0 01-.553.894l-4 2A1 1 0 017 17v-6.586L3.293 6.707A1 1 0 013 6V4z" />
+                        </svg>
+                        <span id="btn-label">Connect &amp; Analyze</span>
+                        <span class="btn-spinner" id="spinner" hidden></span>
+                    </button>
+
+                    <p class="security-note">
+                        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="lock-icon">
+                            <path fill-rule="evenodd"
+                                d="M8 1a3 3 0 00-3 3v1H4a1 1 0 00-1 1v7a1 1 0 001 1h8a1 1 0 001-1V6a1 1 0 00-1-1h-1V4a3 3 0 00-3-3zm-1 4V4a1 1 0 012 0v1H7zm1 4a1 1 0 100 2 1 1 0 000-2z" />
+                        </svg>
+                        Your credentials are not stored. Tattva AI connects securely using SQLAlchemy.
+                    </p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Feature grid -->
+        <section class="features-section">
+            <h2 class="features-heading">What Tattva AI does for you</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap feature-icon--blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                            <path d="M17.5 14v7M14 17.5h7" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Auto Schema Extraction</h3>
+                    <p class="feature-desc">Reflects all tables, columns, types, PKs, and FKs in seconds.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrap feature-icon--violet">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            aria-hidden="true">
+                            <circle cx="5" cy="12" r="2" />
+                            <circle cx="19" cy="6" r="2" />
+                            <circle cx="19" cy="18" r="2" />
+                            <path d="M7 11.5l10-4M7 12.5l10 4" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">ER Relationship Graph</h3>
+                    <p class="feature-desc">Interactive entity-relationship visualization for instant data flow
+                        understanding.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrap feature-icon--green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            aria-hidden="true">
+                            <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M12 3a9 9 0 100 18A9 9 0 0012 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">Data Quality Intelligence</h3>
+                    <p class="feature-desc">Detects nullability, type anomalies, and missing constraints proactively.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrap feature-icon--amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            aria-hidden="true">
+                            <path
+                                d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-4 4v-4z"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">AI Chat Assistant</h3>
+                    <p class="feature-desc">Ask natural-language questions about your schema and get instant answers.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2025 Tattva AI · Hackfest 2.0 · Powered by Flask &amp; SQLAlchemy</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+    <script src="/static/connect.js"></script>
+</body>
+
+</html>

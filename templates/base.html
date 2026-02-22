@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Tattva AI{% endblock %} – Intelligent Data Dictionary</title>
+    <meta name="description" content="Tattva AI – Intelligent Data Dictionary Agent" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+    {% block head %}{% endblock %}
+</head>
+
+<body class="app-layout">
+
+    <!-- ══════════════════════════ SIDEBAR ═════════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Logo -->
+        <a href="/" class="sidebar-logo">
+            <svg class="logo-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" stroke="currentColor" stroke-width="1.8" fill="none" />
+                <polygon points="14,7 21,11 21,17 14,21 7,17 7,11" fill="currentColor" opacity="0.25" />
+            </svg>
+            <span class="sidebar-wordmark">Tattva <strong>AI</strong></span>
+            <span class="nav-badge">Beta</span>
+        </a>
+
+        <!-- DB Info -->
+        {% if schema is defined %}
+        <div class="sidebar-db-info">
+            <span class="sidebar-db-icon">🗄</span>
+            <span class="sidebar-db-name">{{ schema.db_display_name | default('Connected') }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a href="{{ url_for('overview') }}"
+                class="sidebar-link {% if request.endpoint == 'overview' %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M2 4a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H4a2 2 0 01-2-2V4zm9 0a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2V4zM2 13a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H4a2 2 0 01-2-2v-3zm9 0a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2v-3z" />
+                </svg>
+                Overview
+            </a>
+
+            <div class="sidebar-section-label">Tables</div>
+            {% if schema is defined %}
+            {% for table in schema.tables %}
+            <a href="{{ url_for('table_detail', table_name=table.name) }}"
+                class="sidebar-link sidebar-link--table {% if request.endpoint == 'table_detail' and request.view_args.table_name == table.name %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M5 4a3 3 0 00-3 3v6a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3H5zm-1 9v-1h5v2H5a1 1 0 01-1-1zm7 1h4a1 1 0 001-1v-1h-5v2zm0-4h5V8h-5v2zM9 8H4v2h5V8z" />
+                </svg>
+                {{ table.name }}
+            </a>
+            {% endfor %}
+            {% endif %}
+
+            <div class="sidebar-section-label">Insights</div>
+            <a href="{{ url_for('quality') }}"
+                class="sidebar-link {% if request.endpoint == 'quality' %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                </svg>
+                Data Quality
+            </a>
+            <a href="{{ url_for('er_diagram') }}"
+                class="sidebar-link {% if request.endpoint == 'er_diagram' %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z" />
+                </svg>
+                ER Diagram
+            </a>
+            <a href="{{ url_for('chat') }}" class="sidebar-link {% if request.endpoint == 'chat' %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" />
+                </svg>
+                AI Chat
+            </a>
+            <a href="{{ url_for('playground') }}"
+                class="sidebar-link {% if request.endpoint == 'playground' %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+                        clip-rule="evenodd" />
+                </svg>
+                SQL Playground
+            </a>
+            <a href="{{ url_for('data_profile') }}"
+                class="sidebar-link {% if request.endpoint == 'data_profile' %}active{% endif %}">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                </svg>
+                Live Data Profile
+            </a>
+        </nav>
+
+        <!-- Bottom actions -->
+        <div class="sidebar-bottom">
+            <!-- Theme switcher -->
+            <div class="theme-switcher" role="group" aria-label="Color theme">
+                <button class="theme-btn" data-theme-val="light" title="Light">☀</button>
+                <button class="theme-btn" data-theme-val="dark" title="Dark">🌙</button>
+                <button class="theme-btn" data-theme-val="system" title="System">⊙</button>
+            </div>
+            <!-- Disconnect -->
+            <form action="{{ url_for('disconnect') }}" method="POST" style="margin:0">
+                <button type="submit" class="sidebar-disconnect-btn">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" />
+                    </svg>
+                    Disconnect
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- ══════════════════════════ MAIN AREA ════════════════════════════ -->
+    <div class="main-area">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h1 class="topbar-title">{% block page_title %}Overview{% endblock %}</h1>
+                {% block topbar_sub %}<p class="topbar-sub"></p>{% endblock %}
+            </div>
+            <div class="topbar-right">{% block topbar_actions %}{% endblock %}</div>
+        </header>
+
+        <!-- Page content -->
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+    <script src="/static/app.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

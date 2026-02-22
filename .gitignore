@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+*.egg-link
+.installed.cfg
+
+# Virtual environment
+venv/
+env/
+.venv/
+ENV/
+
+# Flask session files
+flask_session/
+tattva_sessions/
+
+# SQLite temp files (demo DB is committed)
+*.sqlite
+*.sqlite3
+tattva_sqlite_store/
+
+# Environment variables
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+fix_output.txt
+
+# Test / diagnostic scripts (keep clean)
+check_db.py
+show_cols.py
+show_schema.py
+test_profiler.py
+verify_recovered.py
+convert_to_mp4.py
+
+# Large backup DBs
+olist_recovered.db
+test_verify.db

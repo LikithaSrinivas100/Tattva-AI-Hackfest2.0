@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% if mode == 'register' %}Create Account{% else %}Sign In{% endif %} – Tattva AI</title>
+    <meta name="description" content="Tattva AI – Intelligent Schema Intelligence Platform" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body class="login-body">
+
+    <div class="login-shell">
+
+        <!-- ══════════ LEFT PANEL ══════════ -->
+        <div class="login-left">
+            <div class="login-glow login-glow--1" aria-hidden="true"></div>
+            <div class="login-glow login-glow--2" aria-hidden="true"></div>
+            <div class="login-glow login-glow--3" aria-hidden="true"></div>
+            <div class="login-grid-overlay" aria-hidden="true"></div>
+
+            <div class="login-left-content">
+
+                <!-- Logo -->
+                <a href="/" class="login-logo" aria-label="Tattva AI">
+                    <svg class="login-logo-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <polygon points="14,2 26,8 26,20 14,26 2,20 2,8" stroke="currentColor" stroke-width="1.8"
+                            fill="none" />
+                        <polygon points="14,7 21,11 21,17 14,21 7,17 7,11" fill="currentColor" opacity="0.25" />
+                    </svg>
+                    <span class="login-logo-wordmark">Tattva <strong>AI</strong></span>
+                    <span class="login-logo-badge">Beta</span>
+                </a>
+
+                <!-- Hero text -->
+                <div class="login-hero">
+                    <div class="login-hero-eyebrow">Enterprise Schema Intelligence</div>
+                    <h1 class="login-hero-title">
+                        <span class="login-word" style="--i:0">Understand</span>
+                        <span class="login-word" style="--i:1">your</span>
+                        <span class="login-word login-word--accent" style="--i:2">data,</span>
+                        <br />
+                        <span class="login-word" style="--i:3">instantly.</span>
+                    </h1>
+
+                    <div class="login-tagline-wrap">
+                        <strong class="login-tagline" id="login-tagline">Reflect your schema in seconds.</strong>
+                    </div>
+
+                    <div class="login-pills">
+                        <span class="login-pill" style="--i:0">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                                aria-hidden="true">
+                                <rect x="1" y="1" width="14" height="14" rx="2" />
+                                <path d="M1 5h14M5 1v14" />
+                            </svg>
+                            Schema Extraction
+                        </span>
+                        <span class="login-pill" style="--i:1">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                                aria-hidden="true">
+                                <circle cx="4" cy="8" r="2" />
+                                <circle cx="12" cy="4" r="2" />
+                                <circle cx="12" cy="12" r="2" />
+                                <path d="M6 7.5l4-2.5M6 8.5l4 2.5" />
+                            </svg>
+                            ER Diagrams
+                        </span>
+                        <span class="login-pill" style="--i:2">
+                            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                <path
+                                    d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 2a5 5 0 110 10A5 5 0 018 3zm-.5 2v4.25l3 1.5.5-.87-2.5-1.25V5H7.5z" />
+                            </svg>
+                            AI Chat
+                        </span>
+                        <span class="login-pill" style="--i:3">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                                aria-hidden="true">
+                                <path d="M8 2v4l3 3" />
+                                <circle cx="8" cy="8" r="6" />
+                            </svg>
+                            Data Quality
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stats bar -->
+                <div class="login-stats">
+                    <div class="login-stat">
+                        <span class="login-stat-val">4+</span>
+                        <span class="login-stat-lbl">DB Types</span>
+                    </div>
+                    <div class="login-stat-sep" aria-hidden="true"></div>
+                    <div class="login-stat">
+                        <span class="login-stat-val">AI</span>
+                        <span class="login-stat-lbl">Powered</span>
+                    </div>
+                    <div class="login-stat-sep" aria-hidden="true"></div>
+                    <div class="login-stat">
+                        <span class="login-stat-val">∞</span>
+                        <span class="login-stat-lbl">Insights</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══════════ RIGHT PANEL ══════════ -->
+        <div class="login-right">
+            <div class="login-form-wrap">
+
+                <!-- Tab switcher -->
+                <div class="auth-tabs" role="tablist">
+                    <button class="auth-tab {% if mode != 'register' %}auth-tab--active{% endif %}" id="tab-login"
+                        role="tab" aria-selected="{{ 'true' if mode != 'register' else 'false' }}"
+                        aria-controls="panel-login" onclick="switchTab('login')">Sign In</button>
+                    <button class="auth-tab {% if mode == 'register' %}auth-tab--active{% endif %}" id="tab-register"
+                        role="tab" aria-selected="{{ 'true' if mode == 'register' else 'false' }}"
+                        aria-controls="panel-register" onclick="switchTab('register')">Create Account</button>
+                </div>
+
+                <!-- Error / Success banner -->
+                {% if error %}
+                <div class="login-error" role="alert">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 8a1 1 0 100-2 1 1 0 000 2z" />
+                    </svg>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <div class="login-success" role="status">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                    </svg>
+                    {{ success }}
+                </div>
+                {% endif %}
+
+                <!-- ── LOGIN PANEL ── -->
+                <div id="panel-login" role="tabpanel" aria-labelledby="tab-login"
+                    class="auth-panel {% if mode == 'register' %}auth-panel--hidden{% endif %}">
+
+                    <div class="login-form-header">
+                        <h2 class="login-form-title">Welcome back</h2>
+                        <p class="login-form-sub">Sign in to your Tattva AI workspace</p>
+                    </div>
+
+                    <form class="login-form" method="POST" action="/login" id="login-form" novalidate>
+                        <input type="hidden" name="form_type" value="login" />
+
+                        <div class="form-group">
+                            <label class="form-label" for="login-username">Username</label>
+                            <div class="login-input-wrap">
+                                <svg class="login-input-icon" viewBox="0 0 20 20" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                                </svg>
+                                <input type="text" id="login-username" name="username" class="form-input login-input"
+                                    placeholder="Your username" autocomplete="username" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="login-password">Password</label>
+                            <div class="login-input-wrap">
+                                <svg class="login-input-icon" viewBox="0 0 20 20" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" />
+                                </svg>
+                                <input type="password" id="login-password" name="password"
+                                    class="form-input login-input" placeholder="Your password"
+                                    autocomplete="current-password" required />
+                                <button type="button" class="login-toggle-pw" onclick="togglePw('login-password')"
+                                    aria-label="Show password">
+                                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                        <path fill-rule="evenodd"
+                                            d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary login-submit" id="login-btn">
+                            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                    d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" />
+                            </svg>
+                            <span class="btn-label">Sign In</span>
+                            <span class="btn-spinner" hidden></span>
+                        </button>
+
+                        <p class="auth-switch-hint">
+                            Don't have an account?
+                            <button type="button" class="text-link" onclick="switchTab('register')">Create one
+                                free</button>
+                        </p>
+                    </form>
+                </div>
+
+                <!-- ── REGISTER PANEL ── -->
+                <div id="panel-register" role="tabpanel" aria-labelledby="tab-register"
+                    class="auth-panel {% if mode != 'register' %}auth-panel--hidden{% endif %}">
+
+                    <div class="login-form-header">
+                        <h2 class="login-form-title">Create account</h2>
+                        <p class="login-form-sub">Set up your Tattva AI workspace</p>
+                    </div>
+
+                    <form class="login-form" method="POST" action="/register" id="register-form" novalidate>
+                        <input type="hidden" name="form_type" value="register" />
+
+                        <div class="form-group">
+                            <label class="form-label" for="reg-username">Username</label>
+                            <div class="login-input-wrap">
+                                <svg class="login-input-icon" viewBox="0 0 20 20" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                                </svg>
+                                <input type="text" id="reg-username" name="username" class="form-input login-input"
+                                    placeholder="Choose a username" autocomplete="username" required minlength="3" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="reg-password">Password</label>
+                            <div class="login-input-wrap">
+                                <svg class="login-input-icon" viewBox="0 0 20 20" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" />
+                                </svg>
+                                <input type="password" id="reg-password" name="password" class="form-input login-input"
+                                    placeholder="Create a password (min 6 chars)" autocomplete="new-password" required
+                                    minlength="6" oninput="checkPwStrength(this.value)" />
+                                <button type="button" class="login-toggle-pw" onclick="togglePw('reg-password')"
+                                    aria-label="Show password">
+                                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                        <path fill-rule="evenodd"
+                                            d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <!-- Password strength bar -->
+                            <div class="pw-strength-wrap" id="pw-strength-wrap" hidden>
+                                <div class="pw-strength-bar">
+                                    <div class="pw-strength-fill" id="pw-strength-fill"></div>
+                                </div>
+                                <span class="pw-strength-label" id="pw-strength-label"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="reg-confirm">Confirm Password</label>
+                            <div class="login-input-wrap">
+                                <svg class="login-input-icon" viewBox="0 0 20 20" fill="currentColor"
+                                    aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                                </svg>
+                                <input type="password" id="reg-confirm" name="confirm_password"
+                                    class="form-input login-input" placeholder="Repeat your password"
+                                    autocomplete="new-password" required />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary login-submit" id="register-btn">
+                            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                            </svg>
+                            <span class="btn-label">Create Account</span>
+                            <span class="btn-spinner" hidden></span>
+                        </button>
+
+                        <p class="auth-switch-hint">
+                            Already have an account?
+                            <button type="button" class="text-link" onclick="switchTab('login')">Sign in</button>
+                        </p>
+                    </form>
+                </div>
+
+                <!-- Security note -->
+                <p class="login-footer-note">
+                    <svg viewBox="0 0 16 16" fill="currentColor" class="lock-icon" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M8 1a3 3 0 00-3 3v1H4a1 1 0 00-1 1v7a1 1 0 001 1h8a1 1 0 001-1V6a1 1 0 00-1-1h-1V4a3 3 0 00-3-3zm-1 4V4a1 1 0 012 0v1H7zm1 4a1 1 0 100 2 1 1 0 000-2z" />
+                    </svg>
+                    Accounts stored locally. No data leaves your machine.
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        // ── Tab switching ─────────────────────────────────────────────────────
+        function switchTab(tab) {
+            const isRegister = tab === 'register';
+            document.getElementById('panel-login').classList.toggle('auth-panel--hidden', isRegister);
+            document.getElementById('panel-register').classList.toggle('auth-panel--hidden', !isRegister);
+            document.getElementById('tab-login').classList.toggle('auth-tab--active', !isRegister);
+            document.getElementById('tab-register').classList.toggle('auth-tab--active', isRegister);
+            document.getElementById('tab-login').setAttribute('aria-selected', String(!isRegister));
+            document.getElementById('tab-register').setAttribute('aria-selected', String(isRegister));
+        }
+
+        // ── Password show/hide ────────────────────────────────────────────────
+        function togglePw(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'text' ? 'password' : 'text';
+        }
+
+        // ── Password strength checker ─────────────────────────────────────────
+        function checkPwStrength(pw) {
+            const wrap = document.getElementById('pw-strength-wrap');
+            const fill = document.getElementById('pw-strength-fill');
+            const label = document.getElementById('pw-strength-label');
+            if (!pw) { wrap.hidden = true; return; }
+            wrap.hidden = false;
+            let score = 0;
+            if (pw.length >= 6) score++;
+            if (pw.length >= 10) score++;
+            if (/[A-Z]/.test(pw)) score++;
+            if (/[0-9]/.test(pw)) score++;
+            if (/[^A-Za-z0-9]/.test(pw)) score++;
+            const levels = [
+                { pct: 20, cls: 'pw-weak', txt: 'Weak' },
+                { pct: 40, cls: 'pw-weak', txt: 'Weak' },
+                { pct: 60, cls: 'pw-fair', txt: 'Fair' },
+                { pct: 80, cls: 'pw-good', txt: 'Good' },
+                { pct: 100, cls: 'pw-strong', txt: 'Strong' },
+            ];
+            const l = levels[Math.max(0, score - 1)];
+            fill.style.width = l.pct + '%';
+            fill.className = 'pw-strength-fill ' + l.cls;
+            label.textContent = l.txt;
+            label.className = 'pw-strength-label ' + l.cls;
+        }
+
+        // ── Submit spinner for all forms ──────────────────────────────────────
+        ['login-form', 'register-form'].forEach(id => {
+            const form = document.getElementById(id);
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                const btn = form.querySelector('[type="submit"]');
+                const lbl = btn.querySelector('.btn-label');
+                const spinner = btn.querySelector('.btn-spinner');
+                const icon = btn.querySelector('.btn-icon');
+                btn.disabled = true;
+                if (lbl) lbl.textContent = id === 'login-form' ? 'Signing in…' : 'Creating…';
+                if (icon) icon.hidden = true;
+                if (spinner) spinner.hidden = false;
+            });
+        });
+
+        // ── Rotating tagline ──────────────────────────────────────────────────
+        const taglines = [
+            "Reflect your schema in seconds.",
+            "Visualise every relationship instantly.",
+            "Ask your database anything — in plain English.",
+            "Detect quality issues before they become bugs.",
+            "Enterprise intelligence, zero configuration.",
+        ];
+        let tIdx = 0;
+        const taglineEl = document.getElementById('login-tagline');
+        if (taglineEl) {
+            setInterval(() => {
+                taglineEl.classList.add('login-tagline--out');
+                setTimeout(() => {
+                    tIdx = (tIdx + 1) % taglines.length;
+                    taglineEl.textContent = taglines[tIdx];
+                    taglineEl.classList.remove('login-tagline--out');
+                    taglineEl.classList.add('login-tagline--in');
+                    setTimeout(() => taglineEl.classList.remove('login-tagline--in'), 500);
+                }, 400);
+            }, 3200);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Data Profile{% endblock %}
+{% block page_title %}Live Data Profile{% endblock %}
+{% block topbar_sub %}
+<p class="topbar-sub">Row counts · null rates · distributions · <strong>{{ schema.db_display_name | default('Database')
+        }}</strong></p>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('playground') }}" class="btn-secondary">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd"
+            d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+            clip-rule="evenodd" />
+    </svg>
+    SQL Playground
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Summary bar -->
+<div class="summary-bar">
+    <div class="stat-card">
+        <span class="stat-value">{{ profiles | length }}</span>
+        <span class="stat-label">Tables Profiled</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ total_rows | default('—') }}</span>
+        <span class="stat-label">Total Rows</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value stat-{{ 'ok' if avg_health >= 70 else ('warn' if avg_health >= 40 else 'danger') }}">{{
+            avg_health }}%</span>
+        <span class="stat-label">Avg Health Score</span>
+    </div>
+</div>
+
+<!-- Per-table profile cards -->
+{% for tname, prof in profiles.items() %}
+<div class="results-block profile-block">
+    <div class="block-header">
+        <div style="display:flex;align-items:center;gap:10px">
+            <h2 class="block-title">{{ tname }}</h2>
+            {% if prof.profiled %}
+            <span class="chip">{{ prof.row_count | default('?') }} rows</span>
+            {% else %}
+            <span class="chip chip--warn">Profiling skipped</span>
+            {% endif %}
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+            <!-- Health score badge -->
+            {% if prof.profiled %}
+            <div
+                class="health-badge health-{{ 'ok' if prof.health_score >= 70 else ('warn' if prof.health_score >= 40 else 'danger') }}">
+                <svg viewBox="0 0 20 20" fill="currentColor" style="width:14px;height:14px">
+                    <path fill-rule="evenodd"
+                        d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                        clip-rule="evenodd" />
+                </svg>
+                Health {{ prof.health_score }}/100
+            </div>
+            {% endif %}
+            <a href="{{ url_for('playground') }}" class="btn-secondary btn-sm" title="Run query on this table"
+                onclick="sessionStorage.setItem('pg_sql','SELECT * FROM &quot;{{ tname }}&quot; LIMIT 100;');return true;">
+                Query
+            </a>
+        </div>
+    </div>
+
+    {% if prof.error %}
+    <div class="pg-error" style="margin:12px 0"><em>{{ prof.error }}</em></div>
+    {% elif prof.profiled %}
+
+    <div class="profile-table-wrap">
+        <table class="profile-table">
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Type</th>
+                    <th>Null %</th>
+                    <th>Distinct</th>
+                    <th>Min</th>
+                    <th>Max</th>
+                    <th>Sample Values</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set table_obj = schema.tables | selectattr('name', 'equalto', tname) | first %}
+                {% for col in table_obj.columns %}
+                {% set cp = prof.columns.get(col.name, {}) %}
+                {% set null_pct = cp.get('null_pct', 0) or 0 %}
+                <tr>
+                    <td class="col-name-cell">
+                        {{ col.name }}
+                        {% if col.name in table_obj.primary_keys %}<span class="tag tag-pk">PK</span>{% endif %}
+                        {% set fk_names = table_obj.foreign_keys | map(attribute='column') | list %}
+                        {% if col.name in fk_names %}<span class="tag tag-fk">FK</span>{% endif %}
+                    </td>
+                    <td><span class="col-type">{{ col.type }}</span></td>
+                    <td>
+                        <div class="null-bar-cell">
+                            <div class="null-bar">
+                                <div class="null-bar-fill {{ 'bar-danger' if null_pct > 60 else ('bar-warn' if null_pct > 30 else 'bar-ok') }}"
+                                    style="width:{{ null_pct }}%"></div>
+                            </div>
+                            <span
+                                class="{{ 'stat-danger' if null_pct > 60 else ('stat-warn' if null_pct > 30 else '') }}">
+                                {{ null_pct }}%
+                            </span>
+                        </div>
+                    </td>
+                    <td>{{ cp.get('distinct', '—') }}</td>
+                    <td class="mono-val">{{ cp.get('min', '—') or '—' }}</td>
+                    <td class="mono-val">{{ cp.get('max', '—') or '—' }}</td>
+                    <td>
+                        {% if cp.get('samples') %}
+                        <div class="sample-chips">
+                            {% for s in cp.samples[:5] %}
+                            <span class="sample-chip">{{ s[:30] }}{{ '…' if s|length > 30 }}</span>
+                            {% endfor %}
+                        </div>
+                        {% else %}<span class="muted">—</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endif %}
+</div>
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-fill playground SQL button
+    document.addEventListener('DOMContentLoaded', () => {
+        const pending = sessionStorage.getItem('pg_sql');
+        if (pending) {
+            sessionStorage.removeItem('pg_sql');
+            const ta = document.getElementById('sql-editor');
+            if (ta) { ta.value = pending; }
+        }
+    });
+</script>
+{% endblock %}

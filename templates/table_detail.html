@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ table.name }}{% endblock %}
+{% block page_title %}{{ table.name }}{% endblock %}
+{% block topbar_sub %}
+<p class="topbar-sub">{{ table.columns | length }} columns
+    · {{ table.primary_keys | length }} PK
+    · {{ table.foreign_keys | length }} FK</p>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('overview') }}" class="btn-secondary">← Back to Overview</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Column list -->
+<div class="results-block">
+    <div class="block-header">
+        <h2 class="block-title">Columns</h2>
+        <span class="chip">{{ table.columns | length }}</span>
+    </div>
+
+    <div class="table-detail-grid">
+        <div class="td-header-row">
+            <span>Column Name</span>
+            <span>Type</span>
+            <span>Nullable</span>
+            <span>Keys</span>
+            <span>References</span>
+        </div>
+        {% for col in table.columns %}
+        {% set is_pk = col.name in table.primary_keys %}
+        {% set fk = fk_map.get(col.name) %}
+        <div class="td-row {% if is_pk %}td-row--pk{% elif fk %}td-row--fk{% endif %}">
+            <span class="td-col-name">{{ col.name }}</span>
+            <span class="col-type">{{ col.type }}</span>
+            <span class="td-nullable">
+                {% if col.nullable %}
+                <span class="tag tag-nullable">NULL</span>
+                {% else %}
+                <span class="tag tag-notnull">NOT NULL</span>
+                {% endif %}
+            </span>
+            <span class="td-keys">
+                {% if is_pk %}<span class="tag tag-pk">PK</span>{% endif %}
+                {% if fk %}<span class="tag tag-fk">FK</span>{% endif %}
+            </span>
+            <span class="td-ref">
+                {% if fk %}
+                <a href="{{ url_for('table_detail', table_name=fk.references_table) }}" class="ref-link">
+                    {{ fk.references_table }}.{{ fk.references_column }}
+                </a>
+                {% else %}
+                <span class="muted">—</span>
+                {% endif %}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Foreign keys section -->
+{% if table.foreign_keys %}
+<div class="results-block">
+    <div class="block-header">
+        <h2 class="block-title">Foreign Key Relationships</h2>
+        <span class="chip">{{ table.foreign_keys | length }}</span>
+    </div>
+    <div class="rel-list">
+        {% for fk in table.foreign_keys %}
+        <div class="rel-item">
+            <span class="rel-table">{{ table.name }}</span>
+            <span class="rel-col">.{{ fk.column }}</span>
+            <span class="rel-arrow">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M1 7h12M8 2l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </span>
+            <a href="{{ url_for('table_detail', table_name=fk.references_table) }}" class="rel-table">{{
+                fk.references_table }}</a>
+            <span class="rel-col">.{{ fk.references_column }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

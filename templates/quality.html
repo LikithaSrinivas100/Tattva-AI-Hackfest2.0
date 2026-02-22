@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Data Quality{% endblock %}
+{% block page_title %}Data Quality Report{% endblock %}
+{% block topbar_sub %}
+<p class="topbar-sub">{{ schema.db_display_name | default('Database') }}</p>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('schema_json_download') }}" class="btn-secondary" download>
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd"
+            d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" />
+    </svg>
+    Download Schema JSON
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Quality Cards -->
+<div class="results-block">
+    <div class="quality-grid">
+        {% for q in quality_data %}
+        <a href="{{ url_for('table_detail', table_name=q.name) }}" class="quality-card">
+            <div class="quality-card-top">
+                <span class="quality-table-name">{{ q.name }}</span>
+                {% if q.has_pk %}
+                <span class="tag tag-pk">PK ✓</span>
+                {% else %}
+                <span class="tag tag-warn">No PK</span>
+                {% endif %}
+            </div>
+
+            <div class="quality-stats">
+                <div class="quality-stat">
+                    <span class="quality-stat-val">{{ q.total_columns }}</span>
+                    <span class="quality-stat-lbl">Columns</span>
+                </div>
+                <div class="quality-stat">
+                    <span
+                        class="quality-stat-val {% if q.null_pct > 60 %}stat-danger{% elif q.null_pct > 30 %}stat-warn{% else %}stat-ok{% endif %}">
+                        {{ q.null_pct }}%
+                    </span>
+                    <span class="quality-stat-lbl">Nullable</span>
+                </div>
+                <div class="quality-stat">
+                    <span class="quality-stat-val">{{ q.fk_count }}</span>
+                    <span class="quality-stat-lbl">FK Links</span>
+                </div>
+            </div>
+
+            <!-- Nullable progress bar -->
+            <div class="quality-bar-wrap" title="{{ q.nullable_count }} of {{ q.total_columns }} columns are nullable">
+                <div class="quality-bar">
+                    <div class="quality-bar-fill {% if q.null_pct > 60 %}bar-danger{% elif q.null_pct > 30 %}bar-warn{% else %}bar-ok{% endif %}"
+                        style="width: {{ q.null_pct }}%"></div>
+                </div>
+                <span class="quality-bar-label">{{ q.nullable_count }} nullable / {{ q.total_columns }} total</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="quality-legend">
+    <span class="legend-item"><span class="legend-dot bar-ok"></span> &lt;30% nullable (healthy)</span>
+    <span class="legend-item"><span class="legend-dot bar-warn"></span> 30–60% nullable (moderate)</span>
+    <span class="legend-item"><span class="legend-dot bar-danger"></span> &gt;60% nullable (high risk)</span>
+</div>
+
+<!-- Loophole Detector -->
+<div class="results-block" style="margin-top:36px">
+    <div class="block-header">
+        <h2 class="block-title">Detected Issues</h2>
+        <span class="chip {% if loopholes %}chip--warn{% else %}chip--ok{% endif %}">
+            {{ loopholes | length }} issue{{ 's' if loopholes | length != 1 }}
+        </span>
+    </div>
+
+    {% if loopholes %}
+    <div class="loophole-list">
+        {% for lh in loopholes %}
+        {% set icons = {
+        'missing_primary_key': '&#128273;',
+        'high_nullability': '&#9888;&#65039;',
+        'orphan_foreign_key': '&#128279;',
+        'duplicate_column_name': '&#128257;',
+        'unindexed_foreign_key': '&#128199;',
+        } %}
+        <div class="loophole-item loophole-{{ lh.type | replace('_', '-') }} loophole-sev-{{ lh.severity | lower }}">
+            <span class="loophole-icon" aria-hidden="true">{{ icons[lh.type] if lh.type in icons else '&#9888;'
+                }}</span>
+            <div class="loophole-body">
+                <span class="loophole-table">{{ lh.table }}</span>
+                {% if lh.column %}<span class="loophole-col">.{{ lh.column }}</span>{% endif %}
+                <p class="loophole-detail">{{ lh.detail }}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                <span class="severity-badge severity-{{ lh.severity | lower }}">{{ lh.severity }}</span>
+                <span class="loophole-type-badge">{{ lh.type | replace('_', ' ') }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="loophole-ok">
+        <span>✅</span>
+        <p>No structural issues detected in the analysed schema.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

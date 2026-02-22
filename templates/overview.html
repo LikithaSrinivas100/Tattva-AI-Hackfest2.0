@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Overview{% endblock %}
+{% block page_title %}Schema Analysis{% endblock %}
+{% block topbar_sub %}<p class="topbar-sub">{{ schema.db_display_name | default('Database') }}</p>{% endblock %}
+
+{% block content %}
+
+<!-- Summary stats -->
+<div class="summary-bar">
+    <div class="stat-card">
+        <span class="stat-value">{{ schema.summary.total_tables }}</span>
+        <span class="stat-label">Tables</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ schema.summary.total_columns }}</span>
+        <span class="stat-label">Columns</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-value">{{ schema.summary.total_relationships }}</span>
+        <span class="stat-label">Relationships</span>
+    </div>
+</div>
+
+<!-- Tables grid -->
+<div class="results-block">
+    <div class="block-header">
+        <h2 class="block-title">Tables</h2>
+        <span class="chip">{{ schema.tables | length }} table{{ 's' if schema.tables | length != 1 }}</span>
+    </div>
+    <div class="tables-grid">
+        {% for table in schema.tables %}
+        <a href="{{ url_for('table_detail', table_name=table.name) }}" class="table-card table-card--link">
+            <div class="table-card-header">
+                <span class="table-icon" aria-hidden="true">&#128194;</span>
+                <span class="table-name">{{ table.name }}</span>
+                <span class="col-count">{{ table.columns | length }} cols</span>
+            </div>
+            <div class="table-card-body">
+                {% for col in table.columns[:5] %}
+                <div class="col-row">
+                    <span class="col-name">{{ col.name }}</span>
+                    <span class="col-meta">
+                        <span class="col-type">{{ col.type }}</span>
+                        {% if col.name in table.primary_keys %}<span class="tag tag-pk">PK</span>{% endif %}
+                        {% set fk_names = table.foreign_keys | map(attribute='column') | list %}
+                        {% if col.name in fk_names %}<span class="tag tag-fk">FK</span>{% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+                {% if table.columns | length > 5 %}
+                <div class="col-row col-row--more">
+                    <span class="col-name muted">+{{ table.columns | length - 5 }} more columns</span>
+                </div>
+                {% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Relationships -->
+<div class="results-block">
+    <div class="block-header">
+        <h2 class="block-title">Relationships</h2>
+        <span class="chip">{{ schema.relationships | length }} link{{ 's' if schema.relationships | length != 1
+            }}</span>
+    </div>
+    <div class="rel-list">
+        {% if schema.relationships %}
+        {% for rel in schema.relationships %}
+        <div class="rel-item">
+            <a href="{{ url_for('table_detail', table_name=rel.source_table) }}" class="rel-table">{{ rel.source_table
+                }}</a>
+            <span class="rel-col">.{{ rel.source_column }}</span>
+            <span class="rel-arrow">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M1 7h12M8 2l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </span>
+            <a href="{{ url_for('table_detail', table_name=rel.target_table) }}" class="rel-table">{{ rel.target_table
+                }}</a>
+            <span class="rel-col">.{{ rel.target_column }}</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="rel-no-data">No foreign-key relationships detected.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- AI Documentation -->
+{% if schema.ai_summary %}
+<div class="results-block">
+    <div class="block-header">
+        <h2 class="block-title">AI-Generated Documentation</h2>
+        <span class="chip chip--ai">Groq · Llama 3.3</span>
+    </div>
+    <div class="ai-doc-body" id="ai-doc-body" data-raw="{{ schema.ai_summary | e }}"></div>
+</div>
+
+<script>
+    // Render AI Markdown after page load (app.js provides mdToHtml)
+    document.addEventListener("DOMContentLoaded", () => {
+        const el = document.getElementById("ai-doc-body");
+        if (el && window.mdToHtml) el.innerHTML = window.mdToHtml(el.dataset.raw || "");
+    });
+</script>
+{% endif %}
+
+{% endblock %}

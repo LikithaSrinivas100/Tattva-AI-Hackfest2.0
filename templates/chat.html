@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chat{% endblock %}
+{% block page_title %}AI Chat Assistant{% endblock %}
+{% block topbar_sub %}
+<p class="topbar-sub">Tattva AI – Enterprise Schema Intelligence · <strong>{{ schema.db_display_name |
+        default('Database') }}</strong></p>
+{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn-secondary" id="clear-chat-btn" title="Clear conversation history">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd"
+            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" />
+    </svg>
+    Clear Chat
+</button>
+{% endblock %}
+
+{% block content %}
+
+<div class="chat-shell" id="chat-shell">
+
+    <!-- ── Message list ───────────────────────────────────────────── -->
+    <div class="chat-messages" id="chat-messages">
+
+        <!-- Persistent welcome bubble -->
+        <div class="chat-msg chat-msg--ai">
+            <div class="chat-avatar chat-avatar--ai">AI</div>
+            <div class="chat-bubble">
+                <p>
+                    👋 Hello, I'm <strong>Tattva AI</strong> — your enterprise schema intelligence assistant.
+                    I have complete knowledge of <strong>{{ schema.db_display_name | default('your database')
+                        }}</strong>:
+                    <strong>{{ schema.summary.total_tables }}</strong> tables,
+                    <strong>{{ schema.summary.total_relationships }}</strong> relationships
+                    {% if schema.loopholes %} and <strong>{{ schema.loopholes | length }}</strong> detected issue{{ 's'
+                    if schema.loopholes | length != 1 }}{% endif %}.
+                </p>
+                <p>Ask me anything — SQL queries, schema explanations, quality issues, or optimisation advice.</p>
+                <!-- Suggested prompts -->
+                <div class="chat-suggestions" id="chat-suggestions">
+                    <button class="suggest-btn"
+                        data-prompt="What are the main tables in this database and what do they store?">📋 Explain the
+                        schema</button>
+                    <button class="suggest-btn" data-prompt="Show me a SQL query to join the main tables together.">🔗
+                        Generate a JOIN query</button>
+                    <button class="suggest-btn" data-prompt="What data quality issues or loopholes were detected?">⚠️
+                        Explain quality issues</button>
+                    <button class="suggest-btn" data-prompt="What indexes should I add to improve query performance?">📇
+                        Suggest optimisations</button>
+                    <button class="suggest-btn"
+                        data-prompt="Explain all the foreign key relationships in this database.">🔀 Explain
+                        relationships</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Server-rendered history (session restore) -->
+        {% for msg in history %}
+        <div class="chat-msg chat-msg--{{ msg.role }}" data-role="{{ msg.role }}">
+            <div class="chat-avatar chat-avatar--{{ msg.role }}">{{ 'AI' if msg.role == 'assistant' else 'You' }}</div>
+            <div class="chat-bubble chat-bubble--rendered">{{ msg.content }}</div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- ── Input area ─────────────────────────────────────────────── -->
+    <div class="chat-input-area">
+        <div class="chat-input-wrap">
+            <textarea id="chat-input" class="chat-input"
+                placeholder="Ask about your schema… (e.g. 'Generate a query that counts orders per customer')" rows="1"
+                autocomplete="off" spellcheck="false"></textarea>
+            <button class="chat-send-btn" id="chat-send-btn" disabled aria-label="Send message">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                </svg>
+            </button>
+        </div>
+        <p class="chat-hint">
+            <span>Groq · Llama 3.3 70B</span>
+            <span class="chat-hint-sep">·</span>
+            <span id="chat-status"></span>
+            <span class="chat-hint-sep" id="sep-hist" hidden>·</span>
+            <span id="chat-hist-count" hidden></span>
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/chat.js"></script>
+<script>
+    // Render markdown in server-restored history bubbles (from session)
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".chat-bubble--rendered").forEach(el => {
+            if (window.mdToHtml) el.innerHTML = window.mdToHtml(el.textContent || "");
+        });
+    });
+</script>
+{% endblock %}

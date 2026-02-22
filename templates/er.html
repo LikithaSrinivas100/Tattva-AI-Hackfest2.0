@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}ER Diagram{% endblock %}
+{% block page_title %}ER Diagram{% endblock %}
+{% block topbar_sub %}
+<p class="topbar-sub">{{ schema.db_display_name | default('Database') }}</p>
+{% endblock %}
+
+{% block content %}
+<div class="results-block">
+    <div class="block-header">
+        <h2 class="block-title">Entity-Relationship Diagram</h2>
+        <span class="chip">{{ schema.tables | length }} tables · {{ schema.relationships | length }} links</span>
+    </div>
+    <div class="er-canvas-wrap">
+        <canvas id="er-canvas"></canvas>
+        <p class="er-hint">Drag nodes to reposition · Scroll to zoom</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ER_TABLES = {{ tables_json | safe }};
+    const ER_RELS = {{ rels_json | safe }};
+</script>
+<script src="/static/er.js"></script>
+{% endblock %}

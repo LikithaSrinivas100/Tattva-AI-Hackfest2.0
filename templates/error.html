@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="error-page">
+    <div class="error-page-icon">⚠</div>
+    <p class="error-page-msg">{{ error }}</p>
+    <a href="{{ url_for('connect') }}" class="btn-secondary">← Back to Connect</a>
+</div>
+{% endblock %}
